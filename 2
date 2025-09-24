@@ -1,0 +1,64 @@
+def get_bot_response(user_input):
+    user_input = user_input.lower()
+    if "hello" in user_input:
+        return "Hi there! How can I help you today?"
+    elif "your name" in user_input:
+        return "I'm your friendly chatbot!"
+    elif "bye" in user_input:
+        return "Goodbye! Have a great day!"
+    else:
+        return "I'm not sure how to respond to that."
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+@app.route("/get", methods=["POST"])
+def chat():
+    user_text = request.form["msg"]
+    bot_reply = get_bot_response(user_text)
+    return jsonify({"reply": bot_reply})
+
+if __name__ == "__main__":
+    app.run(debug=True)
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chatbot</title>
+    <style>
+        body { font-family: Arial; background: #f4f4f4; padding: 20px; }
+        #chatbox { width: 500px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        .user, .bot { margin: 10px 0; }
+        .user { text-align: right; color: blue; }
+        .bot { text-align: left; color: green; }
+    </style>
+</head>
+<body>
+    <div id="chatbox">
+        <h2>Chat with Bot</h2>
+        <div id="messages"></div>
+        <input type="text" id="userInput" placeholder="Type a message..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+ <script>
+        function sendMessage() {
+            const userInput = document.getElementById("userInput").value;
+            const messages = document.getElementById("messages");
+
+            messages.innerHTML += `<div class="user">${userInput}</div>`;
+            document.getElementById("userInput").value = "";
+
+            fetch("/get", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `msg=${userInput}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                messages.innerHTML += `<div class="bot">${data.reply}</div>`;
+            });
+        }
+    </script>
+</body>
+</html>
